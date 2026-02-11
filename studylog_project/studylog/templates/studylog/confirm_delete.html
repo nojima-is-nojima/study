@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>削除確認</title></head>
+<body>
+
+    <h1>削除しますか</h1>
+    <p>{{ record.date }} / {{ record.subject  }} / {{ record.hours }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">削除する</button>
+        <a href="{% url 'studylog:list_records' %}">キャンセル</a>
+    </form>
+</body>
+</html>

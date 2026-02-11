@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}日記を書く{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">日記を書く</h1>
+
+<form method="post" class="bg-white border rounded-xl p-6 shadow-sm space-y-4">
+  {% csrf_token %}
+
+  <div>
+    <label class="block text-sm font-medium mb-1">タイトル</label>
+    {{ form.title }}
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium mb-1">本文</label>
+    {{ form.content }}
+  </div>
+
+  <div class="flex gap-3">
+    <button class="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">保存</button>
+    <a href="{% url 'journal:list_entries' %}" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">一覧へ戻る</a>
+  </div>
+</form>
+{% endblock %}

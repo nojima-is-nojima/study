@@ -1,0 +1,711 @@
+﻿ID,タグ,テキスト/値,属性
+1,title,滞在時間分布,
+2-href,link,[href]: https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css,
+2-href,link,[href]: https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css,
+2-href,link,[href]: https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css,
+2-src,script,[src]: https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js,
+2-src,script,[src]: https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/l10n/ja.js,
+2-src,script,[src]: https://code.jquery.com/jquery-2.2.1.min.js,
+2-src,script,[src]: https://code.highcharts.com/highcharts.js,
+2-src,script,[src]: https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js,
+2-src,script,[src]: static/js/amphistory.js,
+2-src,script,[src]: static/js/ampinfo.js,
+2,style,":root {
+        --primary-color: #00a0e9;      /* 万博ブルー */
+        --secondary-color: #8dc21f;    /* 万博グリーン */
+        --accent-color: #e83828;       /* 万博レッド */
+        --light-color: #f0f9ff;        /* 明るい背景色 */
+        --dark-color: #1a365d;         /* 暗いテキスト色 */
+      }
+      
+      body {
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: var(--light-color);
+        color: var(--dark-color);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      
+      .content-wrapper {
+        flex: 1;
+      }
+      
+      .expo-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 1.5rem 0;
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .expo-header::before {
+        content: """";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns=""http://www.w3.org/2000/svg"" width=""100"" height=""100"" viewBox=""0 0 100 100""><circle cx=""50"" cy=""50"" r=""40"" fill=""none"" stroke=""rgba(255,255,255,0.1)"" stroke-width=""2""/><circle cx=""50"" cy=""50"" r=""20"" fill=""none"" stroke=""rgba(255,255,255,0.1)"" stroke-width=""2""/></svg>');
+        background-size: 100px 100px;
+        opacity: 0.5;
+      }
+      
+      .chart-container {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+      }
+      
+      .chart-container:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      }
+      
+      .home-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        background-color: white;
+        color: var(--primary-color);
+        border-radius: 4px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      
+      .home-link:hover {
+        background-color: #f0f9ff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      .section-heading {
+        position: relative;
+        padding-left: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .section-heading::before {
+        content: """";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+      }
+      
+      .footer {
+        background-color: var(--dark-color);
+        color: white;
+        padding: 1.5rem 0;
+        margin-top: 2rem;
+      }
+      
+      /* 日付選択フォームのスタイル */
+      .date-picker {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+      }
+      
+      .date-input {
+        padding: 0.5rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
+      
+      .date-button {
+        padding: 0.5rem 1rem;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      
+      .date-button:hover {
+        background-color: #0090d0;
+      }
+      
+      .spinner-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 300px;
+        flex-direction: column;
+      }
+      
+      /* 当日の日付を無効化するスタイル */
+      .flatpickr-day.today {
+        background-color: #f0f0f0 !important;
+        border-color: #e0e0e0 !important;
+        color: #999 !important;
+        cursor: not-allowed !important;
+        pointer-events: none !important;
+      }
+      
+      /* whitespace-nowrapを追加して改行を防止 */
+      .whitespace-nowrap {
+        white-space: nowrap;
+      }
+
+      /* 言語セレクター */
+      .language-selector {
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        z-index: 100;
+      }
+      
+      .language-selector .lang-btn {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+      }
+      
+      .language-selector .lang-btn:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+      }
+      
+      .language-selector .lang-btn.active {
+        background-color: white;
+        color: var(--primary-color);
+        font-weight: bold;
+      }
+
+      /* 非アクティブリンクにホバー時のツールチップ */
+      .cursor-not-allowed {
+        position: relative;
+      }
+      
+      .cursor-not-allowed:hover::after {
+        content: ""準備中"";
+        position: absolute;
+        bottom: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        z-index: 100;
+      }
+
+      @media (max-width: 640px) {
+        /* スマホ表示時のナビゲーション調整 */
+        .expo-header .container .flex.flex-wrap {
+          gap: 0.5rem !important;
+        }
+        
+        .expo-header .container .flex.flex-wrap a,
+        .expo-header .container .flex.flex-wrap span {
+          font-size: 0.8rem;
+          padding: 0.25rem 0.5rem;
+          width: calc(50% - 0.5rem);
+          justify-content: center;
+        }
+      }
+
+      /* ボックス内の余白を調整 */
+      @media (max-width: 640px) {
+        .grid.grid-cols-2 a, 
+        .grid.grid-cols-2 span {
+          padding: 0.5rem 0.75rem;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100%;
+        }
+        
+        .grid.grid-cols-2 i {
+          margin-right: 0.35rem;
+        }
+        
+        /* フォントサイズを小さく調整 */
+        .grid.grid-cols-2 {
+          font-size: 0.85rem;
+        }
+      }
+      
+      /* さらに小さい画面でのボタン内余白調整 */
+      @media (max-width: 360px) {
+        .grid.grid-cols-2 {
+          font-size: 0.75rem;
+        }
+        
+        .grid.grid-cols-2 a, 
+        .grid.grid-cols-2 span {
+          padding: 0.4rem 0.5rem;
+        }
+      }",
+3,body,"ヘッダー 
+
+
+ フッター",
+4,header,言語セレクター,"class=""expo-header"""
+5,a,日本語,"class=""lang-btn active"""
+6-href,a,[href]: staytime_expo.html,"class=""lang-btn active"""
+6,a,English,"class=""lang-btn"""
+7-href,a,[href]: staytime_expo_en.html,"class=""lang-btn"""
+7,div,ナビゲーションメニュー (グリッドレイアウトに変更),"class=""container mx-auto px-4 relative z-10"""
+8,h1,滞在時間分布,"class=""text-2xl md:text-3xl font-bold"""
+9,p,来場者の滞在時間パターンを可視化,"class=""text-white opacity-90 mt-2 mb-4"""
+10,div,"アクティブなリンク 
+
+
+          <a href=""chord_expo.html"" class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"">
+            <i class=""fas fa-project-diagram mr-2""></i>
+            地点間流動
+          </a>
+
+
+
+          <span class=""px-3 py-2 text-gray-300 rounded flex items-center border border-white/10 opacity-60 cursor-not-allowed whitespace-nowrap"">
+            <i class=""fas fa-route mr-2""></i>
+            アクセス時間
+          </span>","class=""grid grid-cols-2 gap-2 w-full my-4"""
+11,a,ホーム,"class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"""
+12-href,a,[href]: index.html,"class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"""
+12,span,地点間流動,"class=""px-3 py-2 text-gray-300 rounded flex items-center border border-white/10 opacity-60 cursor-not-allowed whitespace-nowrap"""
+13,a,アクセス時間,"class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"""
+14-href,a,[href]: traveltime_expo.html,"class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"""
+14,a,ゲート検知数,"class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"""
+15-href,a,[href]: timeseries_expo.html,"class=""px-3 py-2 text-white hover:bg-white/20 rounded transition-colors flex items-center border border-white/30 whitespace-nowrap"""
+15,div,"日付選択フォーム 
+
+ ローディングスピナー 
+
+ エラーメッセージ 
+
+ メインコンテンツ","class=""container mx-auto px-4 py-6"""
+16,div,"<button id=""show-yesterday-button"" class=""date-button bg-green-600 hover:bg-green-700"">
+            <i class=""fas fa-calendar-day mr-2""></i>昨日を表示
+          </button>","class=""date-picker flex flex-wrap items-center gap-4"""
+17,label,日付を選択:,"class=""mr-2 font-medium"""
+18,div,"<i class=""fas fa-info-circle mr-1""></i>
+            <span>データ更新日: <span id=""update-date"" class=""font-medium"">2025年4月14日</span></span>","class=""ml-auto text-gray-600"""
+19,div,データを読み込んでいます...,"class=""text-gray-600"""
+20,h3,データ読み込みエラー,"class=""text-xl font-bold mb-2"""
+21,p,データの読み込みに失敗しました。時間を置いてから再度お試しください。,
+22,div,"滞在時間グラフ 
+
+ 解説と凡例","id=""main-content"""
+23,h2,滞在時間分布,"class=""section-heading text-lg font-semibold mb-4"""
+24,div,グラフの見方,"class=""mt-8"""
+25,h3,グラフの見方,"class=""font-semibold text-xl mb-4"""
+26,p,滞在時間のカテゴリ:,"class=""font-medium mb-1"""
+27,ul,<li>「≥11h」は「11時間以上の滞在」を表します</li>,"class=""text-sm text-gray-600 pl-5 list-disc space-y-1"""
+28,li,縦軸の「3~4h」は「3時間以上4時間未満の滞在」を意味します,
+29,li,同様に「5~6h」は「5時間以上6時間未満の滞在」を表します,
+30,p,グラフの解釈:,"class=""font-medium mb-1"""
+31,ul,"<li>各棒の長さは、その滞在時間カテゴリに該当する来場者の割合を表します<</li>
+                    <li>棒の上のパーセント値は、全体に対する割合を示しています</li>
+                    <li>長い棒ほど、そのカテゴリの滞在時間が多かったことを意味します</li>","class=""text-sm text-gray-600 pl-5 list-disc space-y-1"""
+32,li,3時間未満の滞在は除外しています,
+33,li,場外 (東西エントランス広場付近)の滞在も含まれます,
+34,li,数値には来場者・会場スタッフ・関係者が含まれています,
+35,div,協力団体情報,"class=""container mx-auto px-4 text-center"""
+36,p,2025年日本国際博覧会（大阪・関西万博）データダッシュボード,"class=""mb-2"""
+37,a,ホーム,"class=""mx-2 text-white hover:text-gray-300 transition"""
+38-href,a,[href]: index.html,"class=""mx-2 text-white hover:text-gray-300 transition"""
+38,p,※このデータは分析・調査目的で作成されています,
+39,p,公益社団法人 2025年日本国際博覧会協会,
+40,p,関西広域流動解析コンソーシアム,
+41,p,Powered by JRISS (株式会社 社会システム総合研究所は大阪･関西万博 運営参加 サプライヤーです),"class=""mt-2"""
+42,script,"// 日付関連の設定
+      const getTodayDate = () => {
+        const today = new Date();
+        return {
+          year: today.getFullYear(),
+          month: String(today.getMonth() + 1).padStart(2, '0'),
+          day: String(today.getDate()).padStart(2, '0')
+        };
+      };
+      
+      const getYesterdayDate = () => {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        return {
+          year: yesterday.getFullYear(),
+          month: String(yesterday.getMonth() + 1).padStart(2, '0'),
+          day: String(yesterday.getDate()).padStart(2, '0')
+        };
+      };
+      
+      // 選択できる最新日を昨日に設定
+      const setMaxDate = () => {
+        const yesterday = getYesterdayDate();
+        const dateStr = `${yesterday.year}-${yesterday.month}-${yesterday.day}`;
+        document.getElementById('date-input').setAttribute('max', dateStr);
+      };
+      
+      // URLパラメータから日付を取得
+      const getDateFromUrl = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const dateParam = urlParams.get('date');
+        
+        if (dateParam && /^\d{8}$/.test(dateParam)) {
+          return {
+            year: dateParam.substring(0, 4),
+            month: dateParam.substring(4, 6),
+            day: dateParam.substring(6, 8)
+          };
+        }
+        
+        // デフォルトは昨日の日付を使用
+        return getYesterdayDate();
+      };
+      
+      // 日付文字列を生成
+      const dateToStr = (date) => `${date.year}${date.month}${date.day}`;
+      const dateToDisplayStr = (date) => `${date.year}年${date.month}月${date.day}日`;
+      
+      // 現在の選択日付
+      const currentDate = getDateFromUrl();
+      const displayDate = dateToDisplayStr(currentDate);
+        
+      // 滞在時間分布グラフを作成する関数
+      function createStayTimeChart(data) {
+        // 滞在時間カテゴリを設定（上から下へ表示するために順序を逆転）
+        const categories = [
+          //""≥11h"",
+          ""10-11h"",
+          ""9-10h"",
+          ""8-9h"",
+          ""7-8h"",
+          ""6-7h"",
+          ""5-6h"",
+          ""4-5h"",
+          ""3-4h""
+        ];
+        
+        // データの例（実際のデータに置き換える）
+        //const chartData = data || [10, 25, 40, 60, 45, 30, 15];
+        // データの配列から最初の要素（≥11hに対応するデータ）を除外
+        // 元データは [0]=≥11h, [1]=10-11h, ... となっているため
+        const chartData = data ? [...data].slice(1) : [25, 40, 60, 45, 30, 15];
+        
+        // すべての棒を異なる色にするための色の配列
+        const colors = [
+          //'#EF4444', // 赤（11時間以上）
+          '#FB923C', // オレンジ（10-11時間）
+          '#FBBF24', // 黄色（9-10時間）
+          '#A3E635', // 黄緑（8-9時間）
+          '#4ADE80', // 薄い緑（7-8時間）
+          '#10B981', // 緑（6-7時間）
+          '#22D3EE', // シアン（5-6時間）
+          '#38BDF8', // 薄い青（4-5時間）
+          '#818CF8'  // 紫（3-4時間）
+        ];
+        
+        // 合計値を計算
+        const total = chartData.reduce((a, b) => a + b, 0);
+        
+        Highcharts.chart('stay-time-chart', {
+          chart: {
+            type: 'bar',
+            style: {
+              fontFamily: ""'Noto Sans JP', sans-serif""
+            },
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+          },
+          title: {
+            text: `${displayDate}`,
+            style: {
+              fontSize: '18px',
+              fontWeight: 'bold',
+              color: '#1A365D'
+            }
+          },
+          subtitle: {
+            text: '06:00から23:59までの滞在（3時間未満及び11時間以上は除外）',
+            style: {
+              color: '#64748B'
+            }
+          },
+          xAxis: {
+            categories: categories,
+            title: {
+              text: '滞在時間カテゴリ',
+              style: {
+                fontWeight: 'bold',
+                color: '#64748B'
+              }
+            },
+            labels: {
+              style: {
+                color: '#475569'
+              }
+            },
+            lineColor: '#E2E8F0',
+            tickColor: '#E2E8F0'
+          },
+          yAxis: {
+            min: 0,
+            title: {
+              text: 'ー 滞在時間割合 ー',
+              align: 'high',
+              style: {
+                fontWeight: 'bold',
+                color: '#64748B'
+              }
+            },
+            labels: {
+              enabled: false,
+              overflow: 'justify',
+              style: {
+                color: '#475569'
+              }
+            },
+            gridLineColor: '#EDF2F7'
+          },
+          tooltip: {
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            borderColor: '#CBD5E1',
+            borderRadius: 8,
+            padding: 12,
+            shadow: true,
+            style: {
+              color: '#1A365D'
+            },
+            enabled: false,
+            formatter: function() {
+              // カテゴリに応じた時間範囲の表示
+              let timeRange = """";
+              // this.xが文字列かどうかをチェック
+              if (typeof this.x !== 'string') {
+                // 文字列でない場合はそのまま表示
+                timeRange = `${this.x}`;
+              } else if (this.x === ""≥11h"") {
+                timeRange = ""11時間以上"";
+              } else if (this.x.includes('-')) {
+                const range = this.x.split('-');
+                timeRange = `${range[0]}時間以上${range[1].replace('h', '')}時間未満`;
+              } else {
+                // その他の形式の場合
+                timeRange = this.x;
+              }
+
+              // 総回数に対する割合の計算
+              const percentage = total > 0 ? ((this.y / total) * 100).toFixed(1) : 0;
+
+              return `<b>${timeRange}</b><br>
+                      来場者数: <b>${this.y}</b><br>
+                      全体比率: <b>${percentage}%</b>`;
+            }
+          },
+          plotOptions: {
+            bar: {
+              dataLabels: {
+                enabled: true,
+                color: '#475569',
+                formatter: function() {
+                  if (total === 0) return '0%';
+                  const percentage = (this.y / total * 100).toFixed(1);
+                  return `${percentage}%`;
+                },
+                style: {
+                  fontSize: '12px',
+                  fontWeight: 'normal'
+                }
+              },
+              borderRadius: 4,
+              pointPadding: 0.1,
+              groupPadding: 0.1,
+              colorByPoint: true,
+              colors: colors
+            }
+          },
+          legend: {
+            enabled: false
+          },
+          credits: {
+            enabled: false
+          },
+          series: [{
+            name: ""万博会場"",
+            data: chartData
+          }]
+        });
+      }
+      
+      // データを読み込む関数
+      function loadData(date) {
+        // ローディング表示
+        document.getElementById('loading-spinner').style.display = 'flex';
+        document.getElementById('error-message').style.display = 'none';
+        document.getElementById('main-content').style.display = 'none';
+        
+        // JSONファイルのパス
+        const jsonUrl = `data/${date}/stay_time/daily_6to24_thr3h/staytime_distribution.json`;
+        
+        // JSONデータを取得
+        fetch(jsonUrl)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('データの読み込みに失敗しました');
+            }
+            return response.json();
+          })
+          .then(data => {
+            // データ配列を取得（逆順にして「≥15h」を先頭にする）
+            const stayTimeData = [...data.data].reverse();
+            
+            // ローディング終了
+            document.getElementById('loading-spinner').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            
+            // グラフを描画
+            createStayTimeChart(stayTimeData);
+          })
+          .catch(error => {
+            console.error('データ読み込みエラー:', error);
+            document.getElementById('loading-spinner').style.display = 'none';
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('main-content').style.display = 'none';
+          });
+      }
+      
+      // 日付表示を更新
+      //document.getElementById('update-date').textContent = displayDate;
+      //document.getElementById('last-updated').textContent = displayDate;
+      
+      // 日付変更時のハンドラー
+      function handleDateChange() {
+        const dateInput = document.getElementById('date-input');
+        const selectedDate = dateInput.value;
+        if (selectedDate) {
+          const [year, month, day] = selectedDate.split('-');
+          window.location.href = `?date=${year}${month}${day}`;
+        }
+      }
+      
+      // 日付選択の無効化関数 (現在日付を無効化)
+      function disableTodayDate(flatpickrInstance) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        // カスタムオンクリックハンドラーを追加
+        setTimeout(() => {
+          const todayElement = document.querySelector('.flatpickr-day.today');
+          if (todayElement) {
+            todayElement.classList.add('disabled');
+            todayElement.setAttribute('disabled', 'disabled');
+            todayElement.style.pointerEvents = 'none';
+            todayElement.style.opacity = '0.5';
+            todayElement.style.cursor = 'not-allowed';
+          }
+        }, 100);
+      }
+      
+      // ページロード時に実行
+      document.addEventListener('DOMContentLoaded', function() {
+        // デバイス検出
+        const isMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        
+        // 昨日の日付を取得する関数（カレンダー用）
+        const getYesterdayForCalendar = () => {
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          return yesterday;
+        };
+        
+        if (isMobile) {
+          // iOSデバイスの場合の設定
+          const fpInstance = flatpickr(""#date-input"", {
+            locale: ""ja"",
+            dateFormat: ""Y-m-d"",
+            minDate: ""2025-04-13"",
+            maxDate: getYesterdayForCalendar(), // 昨日の日付を設定
+            allowInput: true,
+            showClearButton: false,
+            todayButton: false,
+            disableMobile: true,
+            static: true,
+            onOpen: function(selectedDates, dateStr, instance) {
+              setTimeout(function() {
+                instance.calendarContainer.classList.add('open');
+                // 現在の日付を無効化するコードは不要になります
+              }, 50);
+            },
+            onChange: function(selectedDates, dateStr, instance) {
+                if (selectedDates.length > 0) {
+                    const selectedDate = selectedDates[0];
+                    const year = selectedDate.getFullYear();
+                    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                    const day = String(selectedDate.getDate()).padStart(2, '0');
+                    const dateString = `${year}-${month}-${day}`;
+                    
+                    // 曜日を取得して表示
+                    const days = ['日', '月', '火', '水', '木', '金', '土'];
+                    const dayOfWeek = days[selectedDate.getDay()];
+                    
+                    // date-inputの表示を更新（ただし、すぐにページ遷移するので実際には見えない）
+                    instance.input.value = `${dateString} (${dayOfWeek})`;
+                    
+                    window.location.href = `?date=${year}${month}${day}`;
+                }
+            }
+          });
+        } else {
+          // デスクトップやその他のデバイス用の設定
+          const fpInstance = flatpickr(""#date-input"", {
+            locale: ""ja"",
+            dateFormat: ""Y-m-d"",
+            minDate: ""2025-04-13"",
+            maxDate: getYesterdayForCalendar(), // 昨日の日付を設定
+            allowInput: true,
+            showClearButton: false,
+            todayButton: false,
+            onChange: function(selectedDates, dateStr, instance) {
+              if (selectedDates.length > 0) {
+                const selectedDate = selectedDates[0];
+                const year = selectedDate.getFullYear();
+                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                const day = String(selectedDate.getDate()).padStart(2, '0');
+                window.location.href = `?date=${year}${month}${day}`;
+              }
+            }
+          });
+        }
+
+        // 日付入力の設定
+        setMaxDate();
+        
+        // URLパラメータの日付をカレンダーにセット
+        const dateInputValue = `${currentDate.year}-${currentDate.month}-${currentDate.day}`;
+        const dateObj = new Date(dateInputValue);
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        const dayOfWeek = days[dateObj.getDay()];
+        document.getElementById('date-input').value = `${dateInputValue} (${dayOfWeek})`;
+        
+        // データを読み込み
+        loadData(dateToStr(currentDate));
+        
+        // 昨日表示ボタンのイベントリスナー
+        const yesterdayButton = document.getElementById('show-yesterday-button');
+        if (yesterdayButton) {
+          yesterdayButton.addEventListener('click', function() {
+            // 昨日の日付を取得してリダイレクト
+            const yesterday = getYesterdayDate();
+            window.location.href = `?date=${yesterday.year}${yesterday.month}${yesterday.day}`;
+          });
+        }
+      });",

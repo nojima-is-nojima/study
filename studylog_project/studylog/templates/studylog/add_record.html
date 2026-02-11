@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>{% if mode == 'edit' %}記録を編集{% else %}勉強時間を追加{% endif %}</title></head>
+<body>
+  <h1>{% if mode == 'edit' %}記録を編集{% else %}勉強時間を追加{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% if mode == 'edit' %}更新{% else %}保存{% endif %}</button>
+  </form>
+  <p><a href="{% url 'studylog:list_records' %}">一覧へ戻る</a></p>
+</body>
+</html>

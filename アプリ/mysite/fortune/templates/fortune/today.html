@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日替わり占い</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            text-align: center;
+            
+            background-size: cover;
+            color: white;
+            margin: 0;
+        }
+        .card {
+            background: rgba(0,0,0,0.6);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 520px;
+            margin: 5rem auto;
+        }
+        #fortune-section {
+            display: none; /* 最初は隠す */
+        }
+        img {
+            max-width: 200px;
+            margin: 1rem 0;
+        }
+        button {
+            padding: 0.6rem 1.2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 6px;
+            background: #ffcc00;
+            color: black;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #ffdd33;
+        }
+    </style>
+</head>
+<body style="background:url('{% static 'images/星.jpeg' %}') no-repeat center center fixed; background-size:cover;">
+    {% load static %}
+    <div class="card">
+        <h1>🌠 今日の占い 🌠</h1>
+        <button id="start-button" onclick="showFortune()">占いを始める</button>
+        
+        <div id="fortune-section">
+             <img src="{% static 'images/占い師.webp'%}" alt="占い師">
+            <div class="meta">日付: {{ today }}</div>
+            <div class="result">運勢: <strong>{{ result }}</strong></div>
+            <div>ラッキーアイテム: {{ item }}</div>
+            <div>ラッキーカラー: {{ color }}</div>
+        </div>
+    </div>
+
+    <script>
+    function showFortune() {
+        document.getElementById("fortune-section").style.display = "block"; // 占い結果を表示
+        document.getElementById("start-button").style.display = "none"; // ボタンを消す
+    }
+</script>
+</body>
+</html>

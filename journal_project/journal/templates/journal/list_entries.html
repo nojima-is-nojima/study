@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}日記一覧{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">日記一覧</h1>
+{% if entries %}
+    <ul class="space-y-4">
+        {% for entry in entries %}
+        <li class="bg-white border rounded-xl px-5 shadow-sm hover:shadow transition">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <div class="text-sm text-slate-500">
+                        {{ entry.date|date:"Y年n月j日(D)" }}
+                    </div>
+                    <h2 class="text-xl font-semibold mt-1">{{ entry.title }}</h2>
+                    <p class="mt-2 whitespace-pre-line text-slate-700">
+                        {{ entry.content|truncatechars:120 }}
+                    </p>
+                </div>
+                <div class="shrink-0 space-x-2">
+                    <a href="{% url 'journal:edit_entry' entry.pk %}" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50">編集
+                    </a>
+                    <form action="{% url 'journal:delete_entry' entry.pk %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="inline-flex items-center rounded-lg bg-rose-600 px-3 py-1.5 text-white hover:bg-rose-700" onclick="return confirm('削除してもよろしいですか?');">
+                            削除
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        <p class="text-slate-600">まだ記録はありません</p>
+    {% endif %}
+    {% endblock %}
